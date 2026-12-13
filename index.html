@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#080d19" />
+  <meta name="description" content="하이브리드 벌크업 운동 기록 및 트래킹 앱" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="styles.css" />
+  <title>HYBRID TRAINING</title>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">HYBRID TRAINING</p>
+        <h1>Training Log<span class="accent">.</span></h1>
+      </div>
+      <button class="icon-button" id="settingsBtn" aria-label="설정">⚙</button>
+    </header>
+
+    <section class="summary-grid" aria-label="운동 요약">
+      <article class="summary-card primary-card">
+        <span class="summary-label">이번 달 운동 시간</span>
+        <strong id="monthTotal">0시간 00분</strong>
+        <span class="summary-foot" id="monthCount">운동 기록 0회</span>
+      </article>
+      <article class="summary-card">
+        <span class="summary-label">오늘 운동</span>
+        <strong id="todayStatus">기록 없음</strong>
+        <span class="summary-foot" id="todayDuration">아직 운동하지 않았어요</span>
+      </article>
+    </section>
+
+    <nav class="main-tabs" aria-label="메인 메뉴">
+      <button class="main-tab active" data-view="workout">운동하기</button>
+      <button class="main-tab" data-view="calendar">기록 달력</button>
+    </nav>
+
+    <main>
+      <section id="workoutView" class="view active-view">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">TODAY'S SESSION</p>
+            <h2>운동 프로그램</h2>
+          </div>
+          <span class="gym-pill" id="gymPill">케이블 있는 헬스장</span>
+        </div>
+
+        <div class="safety-note"><strong>무릎 상태 확인</strong><span>현재 무릎 통증이 있다면 점프·스쿼트 중 통증을 참지 마세요. 통증이 재현되거나 악화되면 해당 동작을 중단하고 전문가 평가를 받으세요.</span></div>
+
+        <div class="routine-tabs" role="tablist" aria-label="운동 분할 선택">
+          <button class="routine-tab selected" data-routine="upperA">상체 A</button>
+          <button class="routine-tab" data-routine="lowerA">하체 A</button>
+          <button class="routine-tab" data-routine="upperB">상체 B</button>
+          <button class="routine-tab" data-routine="lowerB">하체 B</button>
+        </div>
+
+        <div id="routineMeta" class="routine-meta"></div>
+        <div id="activeSessionBanner" class="session-banner hidden">
+          <div>
+            <strong>진행 중인 운동</strong>
+            <span id="activeSessionText">운동을 이어서 진행할 수 있어요.</span>
+          </div>
+          <button class="small-button" id="resumeSessionBtn">이어하기</button>
+        </div>
+
+        <div id="exerciseList" class="exercise-list"></div>
+
+        <section class="tracker-card" id="trackerCard">
+          <div class="tracker-topline">
+            <div>
+              <p class="eyebrow">WORKOUT TRACKER</p>
+              <h3 id="trackerTitle">운동을 시작해 볼까요?</h3>
+            </div>
+            <span class="status-dot" id="trackerDot"></span>
+          </div>
+          <div class="timer-display" id="timerDisplay">00:00</div>
+          <p class="tracker-message" id="trackerMessage">운동 분할을 선택하고 시작 버튼을 눌러주세요.</p>
+          <div id="setWeightPanel" class="set-weight-panel hidden">
+            <div class="weight-label-row"><label for="setWeightInput">이번 세트 중량</label><span id="weightExerciseLabel">현재 운동</span></div>
+            <div class="weight-control single-weight">
+              <div class="weight-input-wrap"><input id="setWeightInput" type="number" inputmode="decimal" min="0" max="500" step="0.1" placeholder="중량 직접 입력" aria-label="세트 중량 킬로그램"><span>kg</span></div>
+            </div>
+            <p class="weight-help">입력한 중량은 자동 저장되고, 세트 완료를 누르면 해당 세트 기록에 반영돼요. 덤벨은 한 손 중량, 바벨은 봉 포함 총중량으로 입력하세요. 맨몸 운동은 비워두면 됩니다.</p>
+          </div>
+          <div class="rest-progress"><div id="restProgressBar"></div></div>
+          <div class="tracker-actions">
+            <button class="primary-button" id="startWorkoutBtn">운동 시작</button>
+            <button class="secondary-button hidden" id="completeSetBtn">세트 완료</button>
+            <button class="secondary-button hidden" id="skipRestBtn">휴식 건너뛰기</button>
+            <button class="ghost-button hidden" id="pauseWorkoutBtn">일시정지</button>
+            <button class="danger-button hidden" id="finishWorkoutBtn">운동 종료 및 저장</button>
+          </div>
+          <p class="tiny-note" id="wakeLockNote">운동 중 화면 켜짐 유지 기능은 지원 기기에서 사용할 수 있어요.</p>
+        </section>
+      </section>
+
+      <section id="calendarView" class="view">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">TRAINING HISTORY</p>
+            <h2>운동 기록</h2>
+          </div>
+        </div>
+        <div class="calendar-card">
+          <div class="calendar-header">
+            <button class="icon-button" id="prevMonthBtn" aria-label="이전 달">‹</button>
+            <h3 id="calendarMonthTitle"></h3>
+            <button class="icon-button" id="nextMonthBtn" aria-label="다음 달">›</button>
+          </div>
+          <div class="calendar-weekdays"><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div>
+          <div class="calendar-days" id="calendarDays"></div>
+          <div class="calendar-legend"><span class="legend-dot"></span> 운동 기록이 있는 날</div>
+        </div>
+        <div class="month-detail-grid">
+          <article class="summary-card primary-card">
+            <span class="summary-label">선택한 달 총 운동 시간</span>
+            <strong id="calendarTotal">0시간 00분</strong>
+            <span class="summary-foot" id="calendarSessions">운동 기록 0회</span>
+          </article>
+          <article class="summary-card">
+            <span class="summary-label">선택한 날짜</span>
+            <strong id="selectedDateTitle">날짜 선택</strong>
+            <span class="summary-foot" id="selectedDateDuration">기록을 확인하세요</span>
+          </article>
+        </div>
+        <div id="dayLogList" class="day-log-list"></div>
+      </section>
+    </main>
+
+    <footer class="app-footer">기록은 이 기기에 저장됩니다. 앱 데이터를 삭제하면 기록도 사라질 수 있어요.</footer>
+  </div>
+
+  <dialog id="guideDialog" class="modal">
+    <div class="modal-header"><div><p class="eyebrow">EXERCISE GUIDE</p><h2 id="guideTitle">운동 가이드</h2></div><button class="icon-button" data-close="guideDialog" aria-label="닫기">✕</button></div>
+    <div id="guideVisual" class="guide-visual"></div>
+    <div id="guideBody" class="guide-body"></div>
+  </dialog>
+
+  <dialog id="swapDialog" class="modal">
+    <div class="modal-header"><div><p class="eyebrow">EXERCISE OPTIONS</p><h2 id="swapTitle">운동 교체</h2></div><button class="icon-button" data-close="swapDialog" aria-label="닫기">✕</button></div>
+    <p class="modal-subtitle">현재 헬스장 환경에 맞는 운동을 선택하세요. 선택은 다음 방문에도 저장됩니다.</p>
+    <div id="swapOptions" class="swap-options"></div>
+  </dialog>
+
+  <dialog id="settingsDialog" class="modal">
+    <div class="modal-header"><div><p class="eyebrow">APP SETTINGS</p><h2>설정</h2></div><button class="icon-button" data-close="settingsDialog" aria-label="닫기">✕</button></div>
+    <div class="setting-block">
+      <label for="gymSelect">현재 이용하는 헬스장</label>
+      <select id="gymSelect"><option value="cable">케이블 있는 헬스장</option><option value="limited">케이블 없는 헬스장 (랫풀다운만 가능)</option></select>
+      <p class="tiny-note">헬스장 선택에 따라 케이블 운동이 덤벨·밴드 운동으로 자동 대체돼요.</p>
+    </div>
+    <div class="setting-block">
+      <label for="defaultRest">기본 휴식시간</label>
+      <select id="defaultRest"><option value="60">1분</option><option value="75" selected>1분 15초</option><option value="90">1분 30초</option><option value="120">2분</option></select>
+      <p class="tiny-note">각 운동의 권장 휴식시간을 바꾸지 않는 기본값이에요.</p>
+    </div>
+    <div class="setting-block setting-row"><div><strong>운동 중 화면 켜짐 유지</strong><p class="tiny-note">지원 브라우저에서 화면 자동 꺼짐을 방지해요.</p></div><label class="switch"><input type="checkbox" id="wakeLockToggle" checked><span></span></label></div>
+    <div class="setting-block setting-row"><div><strong>휴식 종료 알림</strong><p class="tiny-note">알림 권한을 허용하면 휴식 종료 시 알림을 표시해요.</p></div><button class="small-button" id="notificationBtn">알림 허용</button></div>
+    <div class="setting-block"><button class="secondary-button full-width" id="exportBtn">운동 기록 백업(JSON)</button><p class="tiny-note">다른 기기로 옮기거나 백업할 때 사용하세요.</p></div>
+    <div class="setting-block"><button class="danger-button full-width" id="clearDataBtn">모든 앱 데이터 삭제</button><p class="tiny-note">삭제하면 달력과 운동 기록, 설정이 복구되지 않아요.</p></div>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="app.js" defer></script>
+</body>
+</html>
